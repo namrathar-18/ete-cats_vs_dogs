@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cats vs Dogs Web Application</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1 id="app-title">Cats vs Dogs Web Application</h1>
+      <span class="badge" id="app-version">Version: __APP_VERSION__</span>
+    </div>
+    <p class="subtitle" id="welcome-message">Vote for your favourite companion!</p>
+
+    <div class="cards">
+      <div class="card">
+        <div class="emoji">🐱</div>
+        <h2>Team Cats</h2>
+        <div class="count" id="cats-count">0</div>
+        <p class="fact" id="cat-fact">Cats spend ~70% of their lives sleeping.</p>
+        <button class="btn btn-cat" onclick="castVote('cat')">Vote for Cats</button>
+      </div>
+
+      <div class="card">
+        <div class="emoji">🐶</div>
+        <h2>Team Dogs</h2>
+        <div class="count" id="dogs-count">0</div>
+        <p class="fact" id="dog-fact">Dogs have a sense of smell ~40x stronger than humans.</p>
+        <button class="btn btn-dog" onclick="castVote('dog')">Vote for Dogs</button>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="bar-cat" id="bar-cat" style="width: 50%;"></div>
+      <div class="bar-dog" id="bar-dog" style="width: 50%;"></div>
+    </div>
+
+    <div class="status-msg" id="status-msg">Total Votes: 0</div>
+
+    <div class="actions">
+      <button class="btn-secondary" onclick="resetVotes()">Reset Votes</button>
+    </div>
+
+    <div class="meta">
+      <div><span>Environment</span><strong id="meta-env">production</strong></div>
+      <div><span>Config Source</span><strong id="meta-source">Default Image Config</strong></div>
+      <div><span>App Stack</span><strong>HTML + CSS + JS (Nginx)</strong></div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

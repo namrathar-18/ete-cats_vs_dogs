@@ -1,0 +1,38 @@
+groups:
+  - name: cats-vs-dogs-alerts
+    rules:
+      - alert: CatsVsDogsAppDown
+        expr: up{job="cats-vs-dogs-nginx"} == 0 or nginx_up == 0
+        for: 20s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Cats vs Dogs application is unavailable"
+          description: "The Cats vs Dogs Nginx service has been unreachable for more than 20 seconds."
+
+      - alert: CatsVsDogsPodUnavailable
+        expr: kube_deployment_status_replicas_available{deployment="cats-vs-dogs-deployment"} < 1
+        for: 20s
+        labels:
+          severity: critical
+        annotations:
+          summary: "No available pods for Cats vs Dogs deployment"
+          description: "Deployment cats-vs-dogs-deployment currently has 0 available replicas."
+
+      - alert: CatsVsDogsHighRequestRate
+        expr: sum(rate(nginx_http_requests_total[1m])) > 3
+        for: 20s
+        labels:
+          severity: warning
+        annotations:
+          summary: "High HTTP request rate on Cats vs Dogs application"
+          description: "Nginx HTTP request rate exceeded 3 requests/sec over the last 1 minute."
+
+      - alert: CatsVsDogsHighCPU
+        expr: sum(rate(container_cpu_usage_seconds_total{namespace="default",pod=~"cats-vs-dogs.*",container!=""}[1m])) > 0.05
+        for: 20s
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage detected in Cats vs Dogs pods"
+          description: "Container CPU usage exceeded 0.05 cores over the last 1 minute."

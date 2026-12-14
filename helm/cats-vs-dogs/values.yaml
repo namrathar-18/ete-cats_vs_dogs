@@ -1,0 +1,30 @@
+replicaCount: 2
+
+image:
+  repository: namrathar18/cats-vs-dogs
+  tag: "v2"
+  pullPolicy: Always
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 80
+  nodePort: 30081
+
+resources:
+  requests:
+    cpu: "50m"
+    memory: "64Mi"
+  limits:
+    cpu: "150m"
+    memory: "128Mi"
+
+config:
+  appTitle: "Cats vs Dogs (Helm Managed)"
+  environment: "helm-production"
+  welcomeMessage: "Deployed with Helm Chart - Revision 1"
+  logLevel: "INFO"
+
+secret:
+  dbUsername: "catsdogs_helm_user"
+  dbPassword: "HelmSamplePassword123"

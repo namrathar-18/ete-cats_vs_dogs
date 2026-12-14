@@ -1,0 +1,101 @@
+name: Cats vs Dogs CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  DOCKER_IMAGE: namrathar18/cats-vs-dogs
+
+jobs:
+  # Stage 1 & 2: Automated Build & Automated Testing (HTML, CSS, JS + Container Check)
+  build-and-test:
+    name: Build & Test Application
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate HTML, CSS, and JavaScript syntax
+        run: |
+          test -f app/index.html
+          test -f app/style.css
+          test -f app/script.js
+          test -f app/config.js
+          node --check app/script.js
+          node --check app/config.js
+          grep -q "Team Cats" app/index.html
+          grep -q "Team Dogs" app/index.html
+
+      - name: Build Docker image
+        run: |
+          docker build --build-arg APP_VERSION=v${{ github.run_number }} -t ${{ env.DOCKER_IMAGE }}:v${{ github.run_number }} .
+
+      - name: Run automated container smoke tests
+        run: |
+          docker run -d --name test-cats-vs-dogs -p 8080:80 ${{ env.DOCKER_IMAGE }}:v${{ github.run_number }}
+          sleep 3
+          curl -sf http://localhost:8080/ | grep -q "Team Cats"
+          curl -sf http://localhost:8080/health | grep -q "healthy"
+          docker rm -f test-cats-vs-dogs
+
+  # Stage 3: Publish Docker Image to Docker Hub
+  publish-image:
+    name: Publish Image to Docker Hub
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push versioned Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          build-args: |
+            APP_VERSION=v${{ github.run_number }}
+          tags: |
+            ${{ env.DOCKER_IMAGE }}:v${{ github.run_number }}
+            ${{ env.DOCKER_IMAGE }}:latest
+
+  # Stage 4: Automated Deployment to Killercoda Kubernetes Cluster
+  deploy-to-kubernetes:
+    name: Deploy to Kubernetes
+    needs: publish-image
+    runs-on: self-hosted
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Apply Kubernetes ConfigMap, Secret, Service, and Deployment
+        run: |
+          kubectl apply -f k8s/configmap.yaml
+          kubectl apply -f k8s/secret.yaml
+          kubectl apply -f k8s/service.yaml
+          kubectl apply -f k8s/deployment-configured.yaml
+
+      - name: Update Deployment to newly built image tag
+        run: |
+          kubectl set image deployment/cats-vs-dogs-deployment cats-vs-dogs=${{ env.DOCKER_IMAGE }}:v${{ github.run_number }}
+
+      - name: Wait for Kubernetes rollout to complete
+        run: |
+          kubectl rollout status deployment/cats-vs-dogs-deployment --timeout=120s
+
+      - name: Verify Deployment and Pods
+        run: |
+          kubectl get deployments
+          kubectl get pods -l app=cats-vs-dogs -o wide
+          kubectl get svc cats-vs-dogs-service

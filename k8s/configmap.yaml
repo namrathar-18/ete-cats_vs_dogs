@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cats-vs-dogs-config
+  labels:
+    app: cats-vs-dogs
+data:
+  APP_TITLE: "Cats vs Dogs Web Application"
+  ENVIRONMENT: "production-k8s"
+  WELCOME_MESSAGE: "Configured externally via Kubernetes ConfigMap!"
+  LOG_LEVEL: "INFO"
+  config.js: |
+    window.APP_CONFIG = {
+      appTitle: "Cats vs Dogs Web Application",
+      environment: "production-k8s",
+      welcomeMessage: "Configured externally via Kubernetes ConfigMap!",
+      configSource: "Kubernetes ConfigMap"
+    };

@@ -1,0 +1,33 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cats-vs-dogs-seed-job
+  labels:
+    app: cats-vs-dogs
+spec:
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app: cats-vs-dogs
+        task: seed
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: seed-task
+          image: busybox:1.36
+          command:
+            - sh
+            - -c
+            - |
+              echo "Starting Cats vs Dogs one-time initialization task..."
+              echo "Verifying application categories: Cats, Dogs"
+              echo "Warming up static assets metadata..."
+              echo "One-time background job completed successfully."
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "32Mi"
+            limits:
+              cpu: "100m"
+              memory: "64Mi"
