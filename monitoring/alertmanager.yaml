@@ -12,11 +12,30 @@ data:
       group_by: ["alertname", "severity"]
       group_wait: 5s
       group_interval: 10s
-      repeat_interval: 1m
+      repeat_interval: 10m
       receiver: "ops-webhook"
+      routes:
+        - matchers:
+            - severity="critical"
+          receiver: "critical-webhook"
+          continue: true
+        - matchers:
+            - severity="warning"
+          receiver: "ops-webhook"
+
+    inhibit_rules:
+      - source_matchers:
+          - severity="critical"
+        target_matchers:
+          - severity="warning"
+        equal: ["alertname"]
 
     receivers:
       - name: "ops-webhook"
+        webhook_configs:
+          - url: "http://webhook-receiver.monitoring.svc.cluster.local:5001/alert"
+            send_resolved: true
+      - name: "critical-webhook"
         webhook_configs:
           - url: "http://webhook-receiver.monitoring.svc.cluster.local:5001/alert"
             send_resolved: true
